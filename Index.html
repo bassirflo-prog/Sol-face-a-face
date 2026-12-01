@@ -1,0 +1,117 @@
+
+ <!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOL - Face à face</title>
+<style>
+body {
+  margin: 0;
+  background: radial-gradient(#172b48, #050810);
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+h1 {
+  letter-spacing: 12px;
+  color: #8deaff;
+}
+.face {
+  width: 240px;
+  height: 280px;
+  border: 2px solid #65dfff;
+  border-radius: 45%;
+  position: relative;
+  background: #101f35;
+  box-shadow: 0 0 45px #38bdf866;
+}
+.eye {
+  position: absolute;
+  top: 95px;
+  width: 44px;
+  height: 22px;
+  border-radius: 50%;
+  background: #8deaff;
+  box-shadow: 0 0 20px #38bdf8;
+  animation: blink 5s infinite;
+}
+.left { left: 40px; }
+.right { right: 40px; }
+.mouth {
+  position: absolute;
+  bottom: 65px;
+  left: 90px;
+  width: 60px;
+  height: 15px;
+  border-bottom: 4px solid #8deaff;
+  border-radius: 50%;
+}
+.speaking .mouth {
+  animation: talk .22s infinite alternate;
+}
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  96%, 98% { transform: scaleY(.08); }
+}
+@keyframes talk {
+  from { height: 5px; }
+  to { height: 30px; background: #38bdf844; }
+}
+button {
+  background: #17668c;
+  color: white;
+  border: none;
+  padding: 16px 25px;
+  border-radius: 30px;
+  font-size: 17px;
+  margin: 10px;
+}
+#status {
+  color: #8deaff;
+  margin: 25px;
+}
+</style>
+</head>
+<body>
+<h1>SOL</h1>
+<div class="face" id="face">
+  <div class="eye left"></div>
+  <div class="eye right"></div>
+  <div class="mouth"></div>
+</div>
+<p id="status">En attente...</p>
+<button onclick="parler()">Activer SOL</button>
+<script>
+function parler() {
+  const face = document.getElementById("face");
+  const status = document.getElementById("status");
+  if (!("speechSynthesis" in window)) {
+    status.textContent = "Voix non disponible";
+    return;
+  }
+  speechSynthesis.cancel();
+  const voix = new SpeechSynthesisUtterance(
+    "Salut ! Bienvenue dans notre projet SOL. Ceci est notre premier prototype."
+  );
+  voix.lang = "fr-FR";
+  voix.rate = 0.95;
+  voix.onstart = () => {
+    face.classList.add("speaking");
+    status.textContent = "SOL parle...";
+  };
+  voix.onend = voix.onerror = () => {
+    face.classList.remove("speaking");
+    status.textContent = "En attente...";
+  };
+  speechSynthesis.speak(voix);
+}
+</script>
+</body>
+</html>
+
